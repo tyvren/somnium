@@ -52,9 +52,7 @@ Variants {
 
             Rectangle {
                 id: desktopMenu
-
                 property bool shown: false
-
                 width: editEntry.width + 16
                 height: editEntry.height + 16
                 color: Theme.colBg
