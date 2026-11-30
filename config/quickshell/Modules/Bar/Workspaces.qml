@@ -26,15 +26,6 @@ RowLayout {
                 implicitHeight: 9
                 color: isActive ? "transparent" : (ws ? Theme.colAccent : "transparent")
                 border.color: isActive ? Theme.colAccent : (ws ? Theme.colMuted : "transparent") 
-                layer.enabled: true
-            }
-
-            MultiEffect {
-                anchors.fill: parent
-                source: icon
-                shadowEnabled: true
-                shadowBlur: 0.2
-                shadowOpacity: 0.8
             }
 
             MouseArea {
