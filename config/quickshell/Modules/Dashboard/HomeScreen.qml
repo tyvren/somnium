@@ -13,9 +13,37 @@ Rectangle {
     opacity: States.dashboardOpen && States.currentView === "home" ? 1 : 0
     visible: opacity > 0 && dashboard.monitorFocused
 
-    Behavior on opacity {
+    property string selectedMenu: "calendar"
+    property string displayedMenu: "calendar"
+    property real menuOpacity: 1
+
+    function selectMenu(name) {
+        if (name === selectedMenu)
+            return
+        selectedMenu = name
+        menuSwitch.restart()
+    }
+
+    SequentialAnimation {
+        id: menuSwitch
+
         NumberAnimation {
-            duration: 500
+            target: dashHomeScreen
+            property: "menuOpacity"
+            to: 0
+            duration: 250
+            easing.type: Easing.InOutCubic
+        }
+
+        ScriptAction {
+            script: dashHomeScreen.displayedMenu = dashHomeScreen.selectedMenu
+        }
+
+        NumberAnimation {
+            target: dashHomeScreen
+            property: "menuOpacity"
+            to: 1
+            duration: 100
             easing.type: Easing.InOutCubic
         }
     }
@@ -36,14 +64,8 @@ Rectangle {
                 icon: ""
                 buttonWidth: 50
                 buttonHeight: 35
-
-                onClicked: {
-                    calendar.visible = true
-                    controls.visible = false
-                    performance.visible = false
-                    notificationPane.visible = false
-                    dashboardMedia.visible = false
-                }
+                active: dashHomeScreen.selectedMenu === "calendar"
+                onClicked: dashHomeScreen.selectMenu("calendar")
             }
 
             StyledButton {
@@ -51,14 +73,8 @@ Rectangle {
                 icon: ""
                 buttonWidth: 50
                 buttonHeight: 35
-
-                onClicked: {
-                    controls.visible = true
-                    calendar.visible = false
-                    performance.visible = false
-                    notificationPane.visible = false
-                    dashboardMedia.visible = false
-                }
+                active: dashHomeScreen.selectedMenu === "controls"
+                onClicked: dashHomeScreen.selectMenu("controls")
             }
 
             StyledButton {
@@ -66,14 +82,8 @@ Rectangle {
                 icon: "󰊚"
                 buttonWidth: 50
                 buttonHeight: 35
-
-                onClicked: {
-                    performance.visible = true
-                    calendar.visible = false
-                    controls.visible = false
-                    dashboardMedia.visible = false
-                    notificationPane.visible = false
-                }
+                active: dashHomeScreen.selectedMenu === "performance"
+                onClicked: dashHomeScreen.selectMenu("performance")
             }
 
             StyledButton {
@@ -81,14 +91,8 @@ Rectangle {
                 icon: "󰝚"
                 buttonWidth: 50
                 buttonHeight: 35
-
-                onClicked: {
-                    dashboardMedia.visible = true
-                    calendar.visible = false
-                    controls.visible = false
-                    notificationPane.visible = false
-                    performance.visible = false
-                }
+                active: dashHomeScreen.selectedMenu === "media"
+                onClicked: dashHomeScreen.selectMenu("media")
             }
 
             StyledButton {
@@ -96,59 +100,43 @@ Rectangle {
                 icon: ""
                 buttonWidth: 50
                 buttonHeight: 35
-
-                onClicked: {
-                    notificationPane.visible = true
-                    calendar.visible = false
-                    controls.visible = false
-                    dashboardMedia.visible = false
-                    performance.visible = false
-                }
+                active: dashHomeScreen.selectedMenu === "notifications"
+                onClicked: dashHomeScreen.selectMenu("notifications")
             }
         }
 
         StyledRect {
             id: menuWindow
-
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.margins: 10
             color: "transparent"
             border.color: "transparent"
+            opacity: dashHomeScreen.menuOpacity
 
             Calendar {
                 id: calendar
-
-                visible: true
-                onVisibleChanged: calendarBtn.active = calendar.visible
+                visible: dashHomeScreen.displayedMenu === "calendar"
             }
 
             Controls {
                 id: controls
-
-                visible: false
-                onVisibleChanged: controlsBtn.active = controls.visible
+                visible: dashHomeScreen.displayedMenu === "controls"
             }
 
             Performance {
                 id: performance
-
-                visible: false
-                onVisibleChanged: systemStatsBtn.active = performance.visible
+                visible: dashHomeScreen.displayedMenu === "performance"
             }
 
             MediaPlayer {
                 id: dashboardMedia
-
-                visible: false
-                onVisibleChanged: mediaBtn.active = dashboardMedia.visible
+                visible: dashHomeScreen.displayedMenu === "media"
             }
 
             NotificationPane {
                 id: notificationPane
-
-                visible: false
-                onVisibleChanged: notificationsBtn.active = notificationPane.visible
+                visible: dashHomeScreen.displayedMenu === "notifications"
             }
         }
     }
