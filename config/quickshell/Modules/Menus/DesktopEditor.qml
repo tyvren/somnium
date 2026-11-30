@@ -232,7 +232,6 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: editor.previewBg
-        opacity: editor.progress * 0.88
     }
 
     Item {
