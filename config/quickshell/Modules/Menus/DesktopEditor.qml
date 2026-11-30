@@ -22,14 +22,13 @@ PanelWindow {
 
     readonly property string effectiveThemeId: draftTheme !== "" ? draftTheme : Theme.activeId
     readonly property var effectiveThemeData: Theme.themes[effectiveThemeId] || Theme.active
-    readonly property real effectiveAlpha: 1.0 - ((Config.data.qsTransparency ?? 0.0) * 0.75)
 
-    readonly property color previewBg: Qt.alpha(effectiveThemeData.colBg, effectiveAlpha)
+    readonly property color previewBg: effectiveThemeData.colBg
     readonly property color previewText: effectiveThemeData.colText
-    readonly property color previewHilight: Qt.alpha(effectiveThemeData.colHilight, effectiveAlpha)
-    readonly property color previewSelect: Qt.alpha(effectiveThemeData.colSelect, effectiveAlpha)
-    readonly property color previewAccent: Qt.alpha(effectiveThemeData.colAccent, effectiveAlpha)
-    readonly property color previewMuted: Qt.alpha(effectiveThemeData.colMuted, effectiveAlpha)
+    readonly property color previewHilight: effectiveThemeData.colHilight
+    readonly property color previewSelect: effectiveThemeData.colSelect
+    readonly property color previewAccent: effectiveThemeData.colAccent
+    readonly property color previewMuted: effectiveThemeData.colMuted
 
     readonly property var themeKeys: Object.keys(Theme.themes)
 
@@ -384,7 +383,7 @@ PanelWindow {
                         radius: Math.max(8, Config.data.rounding)
                         color: themeRow.activeTheme
                             ? Qt.alpha(themeRow.entry.colSelect, editor.effectiveAlpha)
-                            : (themeMouse.containsMouse ? Qt.alpha(themeRow.entry.colBg, editor.effectiveAlpha) : "transparent")
+                            : (themeMouse.containsMouse ? themeRow.entry.colBg : "transparent")
                         border.color: themeRow.activeTheme || themeMouse.containsMouse
                             ? themeRow.entry.colAccent
                             : editor.previewMuted
