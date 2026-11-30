@@ -90,8 +90,7 @@ FloatingWindow {
                                 {icon: "󰖩", text: "Network"},
                                 {icon: "󰒃", text: "Security"},
                                 {icon: "", text: "Users"},
-                                {icon: "󰚰", text: "Updates"},
-                                {icon: "󰸉", text: "Wallpaper"}
+                                {icon: "󰚰", text: "Updates"}
                             ]
 
                             StyledButton {
@@ -171,9 +170,6 @@ FloatingWindow {
                         Security {}
                         Users {}
                         UpdateSettings {}
-                        WallpaperSettings {
-                            active: settingsMenu.visible && settingsMenu.activeIndex === 10
-                        }
                     }
                 }
             }

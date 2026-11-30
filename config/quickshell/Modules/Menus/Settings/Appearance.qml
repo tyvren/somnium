@@ -24,6 +24,7 @@ ScrollView {
 
         property string barLayout: Config.data.barLayout
         property string theme: Config.data.theme
+        property string cursorTheme: Config.data.cursorTheme
 
         function applyHypr() {
             Quickshell.execDetached([
@@ -562,76 +563,7 @@ ScrollView {
 
             StyledSwitch {
                 checked: Config.data.sideBarsEnabled
-                    onToggled: Config.data.sideBarsEnabled = checked
-                }
-            }
-
-        DividerLine {
-            Layout.fillWidth: true
-        }
-
-        StyledText {
-            text: "Themes"
-            color: Theme.colAccent
-            size: 12
-            bold: true
-        }
-
-        GridLayout {
-            columns: 2
-            rowSpacing: 10
-            columnSpacing: 10
-            Layout.fillWidth: true
-            Layout.margins: 10
-
-            Repeater {
-                model: [
-                    { name: "Somnium",   themeId: "somnium",   script: "Somnium" },
-                    { name: "Mocha",      themeId: "mocha",      script: "Mocha" },
-                    { name: "Emberforge", themeId: "emberforge", script: "Emberforge" },
-                    { name: "Dracula",    themeId: "dracula",    script: "Dracula" },
-                    { name: "Arcadia",    themeId: "arcadia",    script: "Arcadia" },
-                    { name: "Eden",       themeId: "eden",       script: "Eden" },
-                    { name: "Ghost",      themeId: "ghost",      script: "Ghost" },
-                    { name: "Verdant",    themeId: "verdant",    script: "Verdant" }
-                ]
-
-                StyledButton {
-                    id: btnShell
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 45
-                    text: modelData.name
-                    active: appearancePane.theme === modelData.themeId
-
-                    onClicked: {
-                        Config.updateTheme(modelData.themeId, modelData.script)
-                        Config.updateWallpaper("")
-                    }
-
-                    Row {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 22
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 4
-
-                        Repeater {
-                            model: [
-                                Theme.themes[modelData.themeId].colBg,
-                                Theme.themes[modelData.themeId].colAccent,
-                                Theme.themes[modelData.themeId].colHilight
-                            ]
-
-                            Rectangle {
-                                width: 15
-                                height: 15
-                                radius: Config.data.rounding
-                                color: modelData
-                                border.color: "white"
-                                border.width: Config.data.borderSize
-                            }
-                        }
-                    }
-                }
+                onToggled: Config.data.sideBarsEnabled = checked
             }
         }
     }
