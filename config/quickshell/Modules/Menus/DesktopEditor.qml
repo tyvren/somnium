@@ -382,7 +382,7 @@ PanelWindow {
                         anchors.fill: parent
                         radius: Math.max(8, Config.data.rounding)
                         color: themeRow.activeTheme
-                            ? Qt.alpha(themeRow.entry.colSelect, editor.effectiveAlpha)
+                            ? themeRow.entry.colSelect
                             : (themeMouse.containsMouse ? themeRow.entry.colBg : "transparent")
                         border.color: themeRow.activeTheme || themeMouse.containsMouse
                             ? themeRow.entry.colAccent
