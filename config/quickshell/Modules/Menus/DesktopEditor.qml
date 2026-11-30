@@ -239,7 +239,7 @@ PanelWindow {
         height: editor.topBarHeight
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: 150 
+        anchors.topMargin: 220 
         opacity: editor.progress
         y: (editor.outerMargin * 0.65) + (1 - editor.progress) * -30
 
