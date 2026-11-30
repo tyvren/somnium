@@ -161,6 +161,13 @@ PanelWindow {
     }
 
     function save() {
+        if (themeChanged) {
+            Config.updateTheme(draftTheme, folderName)
+
+            if (!wallpaperChanged)
+                Config.updateWallpaper("")
+        }
+
         if (wallpaperChanged) {
             Config.updateWallpaper(draftWallpaper)
             Quickshell.execDetached([
@@ -168,9 +175,7 @@ PanelWindow {
                 draftWallpaper
             ])
         }
-        if (themeChanged) {
-            Config.updateTheme(draftTheme)
-        }
+
         folderPicker.closePicker()
         draftWallpaper = ""
         draftTheme = ""
@@ -239,7 +244,7 @@ PanelWindow {
         height: editor.topBarHeight
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: 220 
+        anchors.topMargin: 220
         opacity: editor.progress
         y: (editor.outerMargin * 0.65) + (1 - editor.progress) * -30
 
@@ -617,7 +622,7 @@ PanelWindow {
 
                     StyledText {
                         anchors.centerIn: parent
-                        text: ""
+                        text: ""
                         color: editor.previewAccent
                         size: 12
                     }
