@@ -613,8 +613,8 @@ PanelWindow {
                 }
 
                 Rectangle {
-                    width: 28
-                    height: 24
+                    width: 30
+                    height: 28
                     radius: 5
                     color: dirBtnMouse.containsMouse ? editor.previewSelect : editor.previewBg
                     border.color: dirBtnMouse.containsMouse ? editor.previewAccent : editor.previewMuted
@@ -622,9 +622,9 @@ PanelWindow {
 
                     StyledText {
                         anchors.centerIn: parent
-                        text: ""
+                        text: ""
                         color: editor.previewAccent
-                        size: 12
+                        size: 11
                     }
 
                     MouseArea {
