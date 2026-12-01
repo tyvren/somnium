@@ -44,57 +44,22 @@ Variants {
 
                 onPressed: mouse => {
                     if (mouse.button === Qt.RightButton)
-                        desktopMenu.showAt(mouse.x, mouse.y)
+                        radialMenu.showAt(mouse.x, mouse.y)
                     else
-                        desktopMenu.shown = false
+                        radialMenu.setShown(false)
                 }
             }
 
-            Rectangle {
-                id: desktopMenu
-                property bool shown: false
-                width: editEntry.width + 16
-                height: editEntry.height + 16
-                color: Theme.colBg
-                border.color: Theme.colMuted
-                border.width: Config.data.borderSize
-                radius: Config.data.rounding
-                opacity: shown ? 1 : 0
-                scale: shown ? 1 : 0.92
-                transformOrigin: Item.TopLeft
-                visible: opacity > 0
+            RadialMenu {
+                id: radialMenu
 
-                function showAt(posX, posY) {
-                    x = Math.min(posX, backgroundLayer.width - width - 8)
-                    y = Math.min(posY, backgroundLayer.height - height - 8)
-                    shown = true
-                }
+                entries: [
+                    { id: "edit", label: "Edit Desktop", icon: "✎" }
+                ]
 
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 150
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                Behavior on scale {
-                    NumberAnimation {
-                        duration: 150
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                StyledButton {
-                    id: editEntry
-                    anchors.centerIn: parent
-                    text: "Edit Desktop"
-                    buttonWidth: 160
-                    buttonHeight: 34
-
-                    onClicked: {
-                        desktopMenu.shown = false
+                onEntryTriggered: entryId => {
+                    if (entryId === "edit")
                         desktopEditor.openEditor()
-                    }
                 }
             }
         }
