@@ -52,21 +52,8 @@ Variants {
 
             RadialMenu {
                 id: radialMenu
-
-                entries: [
-                    { id: "edit", label: "Edit Desktop", icon: "✎" }
-                ]
-
-                onEntryTriggered: entryId => {
-                    if (entryId === "edit")
-                        desktopEditor.openEditor()
-                }
+                screen: root.modelData
             }
-        }
-
-        DesktopEditor {
-            id: desktopEditor
-            screen: root.modelData
         }
     }
 }

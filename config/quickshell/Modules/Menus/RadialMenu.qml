@@ -1,14 +1,17 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
+import Quickshell
 import qs.Components
+import qs.Modules.Menus
 import qs.Services
 import qs.Themes
 
 Item {
     id: radialMenu
 
-    property var entries: []
+    property var screen: null
+
     property bool shown: false
     property real progress: 0
     property int hoveredIndex: -1
@@ -31,6 +34,21 @@ Item {
     readonly property real flashStroke: baseStroke * (1 + flash * 0.7)
 
     signal entryTriggered(string entryId)
+
+    property var entries: [
+        { id: "edit", label: "Edit Desktop", icon: "✎" },
+        { id: "files", label: "File Explorer", icon: "" },
+        { id: "terminal", label: "Open Terminal", icon: "" }
+    ]
+
+    onEntryTriggered: entryId => {
+        if (entryId === "edit")
+            desktopEditor.openEditor()
+        if (entryId === "files")
+            Quickshell.execDetached({ command: ["thunar"] })
+        if (entryId === "terminal")
+            Quickshell.execDetached({ command: ["ghostty"] })
+    }
 
     width: reach * 2
     height: reach * 2
@@ -83,6 +101,11 @@ Item {
     function trigger(entryId) {
         setShown(false)
         entryTriggered(entryId)
+    }
+
+    DesktopEditor {
+        id: desktopEditor
+        screen: radialMenu.screen
     }
 
     NumberAnimation {
