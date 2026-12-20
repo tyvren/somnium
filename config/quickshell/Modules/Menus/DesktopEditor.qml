@@ -72,6 +72,10 @@ PanelWindow {
         return "L " + pt(x, y) + " "
     }
 
+    function quadCmd(cx: real, cy: real, x: real, y: real): string {
+        return "Q " + pt(cx, cy) + " " + pt(x, y) + " "
+    }
+
     function curveCmd(c1x: real, c1y: real, c2x: real, c2y: real, x: real, y: real): string {
         return "C " + pt(c1x, c1y) + " " + pt(c2x, c2y) + " " + pt(x, y) + " "
     }
@@ -87,7 +91,7 @@ PanelWindow {
         return curveCmd(nearCornerX, nearCornerY, wallX, nearWallY, wallX, wallY)
     }
 
-    function buildInnerContourPath(w: real, h: real, rim: real, shoulderLen: real, notchDrop: real, notchFlare: real, notchWidth: real): string {
+    function buildInnerContourPath(w: real, h: real, rim: real, shoulderLen: real, notchDrop: real, notchFlare: real, notchWidth: real, cornerRadius: real, withSidebars: bool): string {
         if (w <= 0 || h <= 0)
             return ""
 
@@ -100,18 +104,46 @@ PanelWindow {
         const shoulderTopY = top + sLen
         const shoulderBottomY = bottom - sLen
 
-        const wallInset = Math.min(Math.max(rim * 2.5, 12), (right - left) * 0.14)
+        const wallInset = withSidebars ? Math.min(Math.max(rim * 2.5, 12), (right - left) * 0.14) : 0
         const leftWallX = left + wallInset
         const rightWallX = right - wallInset
 
         const dropY = Math.min(top + Math.max(notchDrop, 0), bottom - 4)
-        const halfSpan = Math.min(notchWidth * 0.5, (rightWallX - leftWallX) * 0.42)
+        const halfSpan = Math.min(notchWidth * 0.5, (right - left) * 0.42)
         const centerX = (left + right) * 0.5
         const notchLeft = centerX - halfSpan
         const notchRight = centerX + halfSpan
         const flare = Math.min(notchFlare, halfSpan * 0.65)
 
-        return moveCmd(left, top)
+        const maxRadius = Math.max(0, Math.min(
+            withSidebars ? sLen : (bottom - top) * 0.5,
+            notchLeft - left,
+            right - notchRight
+        ) * 0.5)
+        const r = Math.max(0, Math.min(cornerRadius, maxRadius))
+
+        if (!withSidebars) {
+            return moveCmd(left + r, top)
+                + lineCmd(notchLeft, top)
+                + curveCmd(notchLeft + flare * 0.6, top + (dropY - top) * 0.18,
+                           notchLeft + flare * 0.7, dropY,
+                           notchLeft + flare, dropY)
+                + lineCmd(notchRight - flare, dropY)
+                + curveCmd(notchRight - flare * 0.7, dropY,
+                           notchRight - flare * 0.6, top + (dropY - top) * 0.18,
+                           notchRight, top)
+                + lineCmd(right - r, top)
+                + quadCmd(right, top, right, top + r)
+                + lineCmd(right, bottom - r)
+                + quadCmd(right, bottom, right - r, bottom)
+                + lineCmd(left + r, bottom)
+                + quadCmd(left, bottom, left, bottom - r)
+                + lineCmd(left, top + r)
+                + quadCmd(left, top, left + r, top)
+                + "Z "
+        }
+
+        return moveCmd(left + r, top)
             + lineCmd(notchLeft, top)
             + curveCmd(notchLeft + flare * 0.6, top + (dropY - top) * 0.18,
                        notchLeft + flare * 0.7, dropY,
@@ -120,18 +152,22 @@ PanelWindow {
             + curveCmd(notchRight - flare * 0.7, dropY,
                        notchRight - flare * 0.6, top + (dropY - top) * 0.18,
                        notchRight, top)
-            + lineCmd(right, top)
-            + shoulderCmd(rightWallX, shoulderTopY, right, top, false)
+            + lineCmd(right - r, top)
+            + quadCmd(right, top, right, top + r)
+            + shoulderCmd(rightWallX, shoulderTopY, right, top + r, false)
             + lineCmd(rightWallX, shoulderBottomY)
-            + shoulderCmd(rightWallX, shoulderBottomY, right, bottom, true)
-            + lineCmd(left, bottom)
-            + shoulderCmd(leftWallX, shoulderBottomY, left, bottom, false)
+            + shoulderCmd(rightWallX, shoulderBottomY, right, bottom - r, true)
+            + quadCmd(right, bottom, right - r, bottom)
+            + lineCmd(left + r, bottom)
+            + quadCmd(left, bottom, left, bottom - r)
+            + shoulderCmd(leftWallX, shoulderBottomY, left, bottom - r, false)
             + lineCmd(leftWallX, shoulderTopY)
-            + shoulderCmd(leftWallX, shoulderTopY, left, top, true)
+            + shoulderCmd(leftWallX, shoulderTopY, left, top + r, true)
+            + quadCmd(left, top, left + r, top)
             + "Z "
     }
 
-    function buildWrappedFramePath(w: real, h: real, rim: real, shoulderLen: real, notchDrop: real, notchFlare: real, notchWidth: real): string {
+    function buildWrappedFramePath(w: real, h: real, rim: real, shoulderLen: real, notchDrop: real, notchFlare: real, notchWidth: real, cornerRadius: real, withSidebars: bool): string {
         if (w <= 0 || h <= 0)
             return ""
         return moveCmd(0, 0)
@@ -139,7 +175,7 @@ PanelWindow {
             + lineCmd(w, h)
             + lineCmd(w, 0)
             + "Z "
-            + buildInnerContourPath(w, h, rim, shoulderLen, notchDrop, notchFlare, notchWidth)
+            + buildInnerContourPath(w, h, rim, shoulderLen, notchDrop, notchFlare, notchWidth, cornerRadius, withSidebars)
     }
 
     function openEditor() {
@@ -244,7 +280,7 @@ PanelWindow {
         height: editor.topBarHeight
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: 220
+        anchors.topMargin: screen.height / 6
         opacity: editor.progress
         y: (editor.outerMargin * 0.65) + (1 - editor.progress) * -30
 
@@ -319,8 +355,9 @@ PanelWindow {
             layer.samples: 5
             preferredRendererType: Shape.CurveRenderer
 
-            readonly property string innerPath: editor.buildInnerContourPath(width, height, 6, 32, 16, 22, Math.min(width * 0.55, 120))
-            readonly property string wrappedPath: editor.buildWrappedFramePath(width, height, 6, 32, 16, 22, Math.min(width * 0.55, 120))
+            readonly property real cornerR: Config.data.frameRadius || 0
+            readonly property string innerPath: editor.buildInnerContourPath(width, height, 6, 32, 16, 22, Math.min(width * 0.55, 120), cornerR, true)
+            readonly property string wrappedPath: editor.buildWrappedFramePath(width, height, 6, 32, 16, 22, Math.min(width * 0.55, 120), cornerR, true)
 
             ShapePath {
                 fillRule: ShapePath.WindingFill
@@ -513,8 +550,9 @@ PanelWindow {
             readonly property real drop: 26 * invScale
             readonly property real flare: 42 * invScale
             readonly property real notchW: Math.min(width * 0.34, 420 * invScale)
-            readonly property string innerPath: editor.buildInnerContourPath(width, height, rim, shoulder, drop, flare, notchW)
-            readonly property string wrappedPath: editor.buildWrappedFramePath(width, height, rim, shoulder, drop, flare, notchW)
+            readonly property real cornerR: (Config.data.frameRadius || 0) * invScale
+            readonly property string innerPath: editor.buildInnerContourPath(width, height, rim, shoulder, drop, flare, notchW, cornerR, false)
+            readonly property string wrappedPath: editor.buildWrappedFramePath(width, height, rim, shoulder, drop, flare, notchW, cornerR, false)
 
             ShapePath {
                 fillRule: ShapePath.WindingFill
@@ -566,8 +604,9 @@ PanelWindow {
                 xScale: -1
             }
 
-            readonly property string innerPath: editor.buildInnerContourPath(width, height, 6, 32, 16, 22, Math.min(width * 0.55, 120))
-            readonly property string wrappedPath: editor.buildWrappedFramePath(width, height, 6, 32, 16, 22, Math.min(width * 0.55, 120))
+            readonly property real cornerR: Config.data.frameRadius || 0
+            readonly property string innerPath: editor.buildInnerContourPath(width, height, 6, 32, 16, 22, Math.min(width * 0.55, 120), cornerR, true)
+            readonly property string wrappedPath: editor.buildWrappedFramePath(width, height, 6, 32, 16, 22, Math.min(width * 0.55, 120), cornerR, true)
 
             ShapePath {
                 fillRule: ShapePath.WindingFill
