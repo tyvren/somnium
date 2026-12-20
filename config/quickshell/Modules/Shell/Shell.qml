@@ -89,7 +89,7 @@ Scope {
                 readonly property int sidebarClosedWidth: 25
                 readonly property int dashboardClosedHeight: 30
                 readonly property int sidebarExpandedWidth: 220
-                readonly property int sidebarShoulderLength: 40
+                readonly property int sidebarShoulderLength: 60
                 readonly property int dashboardFlare: 50
                 readonly property int dashboardCompactHeight: 300
                 readonly property int dashboardOpenHeight: 400

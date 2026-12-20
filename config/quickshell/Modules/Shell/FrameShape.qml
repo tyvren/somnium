@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import qs.Services
 import qs.Themes
 
 Item {
@@ -7,7 +8,13 @@ Item {
     anchors.fill: parent
 
     required property var frameWindow
+    property int customCornerRadius: Config.data.frameRadius
 
+    readonly property real cornerRadius: {
+        const raw = frameWindow.cornerRadius !== undefined ? frameWindow.cornerRadius : frameShape.customCornerRadius
+        const maxRadius = Math.max(0, Math.min(frameWindow.sidebarShoulderLength, frameWindow.dashboardLeft - frameWindow.rimThickness, frameWindow.width - frameWindow.rimThickness - frameWindow.dashboardRight) * 0.5)
+        return Math.max(0, Math.min(raw, maxRadius))
+    }
     readonly property string innerContourPath: buildInnerContourPath()
     readonly property string filledFramePath: moveTo(0, 0) + lineTo(0, frameWindow.height) + lineTo(frameWindow.width, frameWindow.height) + lineTo(frameWindow.width, 0) + "Z " + innerContourPath
 
@@ -21,6 +28,10 @@ Item {
 
     function lineTo(x: real, y: real): string {
         return "L " + point(x, y) + " "
+    }
+
+    function quadTo(controlX: real, controlY: real, x: real, y: real): string {
+        return "Q " + point(controlX, controlY) + " " + point(x, y) + " "
     }
 
     function curveTo(control1X: real, control1Y: real, control2X: real, control2Y: real, x: real, y: real): string {
@@ -39,6 +50,7 @@ Item {
     }
 
     function buildInnerContourPath(): string {
+        const r = cornerRadius
         const innerLeft = frameWindow.rimThickness
         const innerRight = frameWindow.width - frameWindow.rimThickness
         const innerTop = frameWindow.rimThickness
@@ -53,7 +65,7 @@ Item {
         const leftWallX = frameWindow.leftWallX
         const rightWallX = frameWindow.rightWallX
 
-        return moveTo(innerLeft, innerTop)
+        return moveTo(innerLeft + r, innerTop)
             + lineTo(dashboardLeft, innerTop)
             + curveTo(dashboardLeft + flare * 0.6, innerTop + dashboardDrop * 0.18,
                       dashboardLeft + flare * 0.7, dashboardBottomY,
@@ -62,14 +74,19 @@ Item {
             + curveTo(dashboardRight - flare * 0.7, dashboardBottomY,
                       dashboardRight - flare * 0.6, innerTop + dashboardDrop * 0.18,
                       dashboardRight, innerTop)
-            + lineTo(innerRight, innerTop)
-            + shoulderCurveTo(rightWallX, shoulderTopY, innerRight, innerTop, false)
+            + lineTo(innerRight - r, innerTop)
+            + quadTo(innerRight, innerTop, innerRight, innerTop + r)
+            + shoulderCurveTo(rightWallX, shoulderTopY, innerRight, innerTop + r, false)
             + lineTo(rightWallX, shoulderBottomY)
-            + shoulderCurveTo(rightWallX, shoulderBottomY, innerRight, innerBottom, true)
-            + lineTo(innerLeft, innerBottom)
-            + shoulderCurveTo(leftWallX, shoulderBottomY, innerLeft, innerBottom, false)
+            + shoulderCurveTo(rightWallX, shoulderBottomY, innerRight, innerBottom - r, true)
+            + quadTo(innerRight, innerBottom, innerRight - r, innerBottom)
+            + lineTo(innerLeft + r, innerBottom)
+            + quadTo(innerLeft, innerBottom, innerLeft, innerBottom - r)
+            + shoulderCurveTo(leftWallX, shoulderBottomY, innerLeft, innerBottom - r, false)
             + lineTo(leftWallX, shoulderTopY)
-            + shoulderCurveTo(leftWallX, shoulderTopY, innerLeft, innerTop, true)
+            + shoulderCurveTo(leftWallX, shoulderTopY, innerLeft, innerTop + r, true)
+            + quadTo(innerLeft, innerTop, innerLeft + r, innerTop)
+            + "Z "
     }
 
     Shape {

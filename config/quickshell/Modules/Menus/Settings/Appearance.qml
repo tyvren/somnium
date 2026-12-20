@@ -23,7 +23,7 @@ ScrollView {
         spacing: 15
 
         property string barLayout: Config.data.barLayout
-        property string theme: Config.data.theme
+        property string theme: Config.data.themeQtQuick.Effects
         property string cursorTheme: Config.data.cursorTheme
 
         function applyHypr() {
@@ -337,6 +337,37 @@ ScrollView {
 
                         StyledText {
                             text: Config.data.qsTransparency.toFixed(2)
+                            anchors.centerIn: parent
+                        }
+                    }
+                }
+                  
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    StyledText {
+                        text: "Frame Corner Radius"
+                        color: Theme.colText
+                        Layout.fillWidth: true
+                      }
+
+                    StyledSlider {
+                        inputValue: Config.data.frameRadius
+                        fromValue: 1
+                        toValue: 20
+                        stepSizeValue: 1
+                        onMoved: (val) => { Config.data.frameRadius = val; }
+                    }
+
+                    Rectangle {
+                        id: frameRadiusTextContainer 
+                        width: 20
+                        height: 10
+                        color: "transparent"
+                        Layout.leftMargin: 10
+
+                        StyledText {
+                            text: Config.data.frameRadius.toFixed(0)
                             anchors.centerIn: parent
                         }
                     }

@@ -36,6 +36,7 @@ Singleton {
             property string barLayout: "top"
             property bool sideBarsEnabled: true
             property int barMargin: 10
+            property int frameRadius: 6
 
             property int gapsIn: 4
             property int gapsOut: 10
