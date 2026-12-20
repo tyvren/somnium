@@ -280,7 +280,7 @@ PanelWindow {
         height: editor.topBarHeight
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: screen.height / 6
+        anchors.topMargin: 180
         opacity: editor.progress
         y: (editor.outerMargin * 0.65) + (1 - editor.progress) * -30
 
